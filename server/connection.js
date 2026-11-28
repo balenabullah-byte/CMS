@@ -10,6 +10,6 @@ const knex = knexLib({
     database: process.env.DB_NAME || 'cms_maintenance',
     supportBigNumbers: true,
   },
-  pool: { min: 0, max: 10 },
+  pool: { min: 0, max: Math.min(32,Math.max(2,Number(process.env.DB_POOL_MAX)||10)) },
 });
 export default knex;

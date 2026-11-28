@@ -10,6 +10,9 @@ class MaintenanceModule extends TableModule {
   async create(fields, db) {
     if (!db) return knex.transaction(trx => this.create(fields,trx));
     fields = await qr.submission(db,fields);
+    return this.insertRequest(db,{...fields,maintenance_type:'corrective'});
+  }
+  async insertRequest(db,fields) {
     if (fields.asset_id) await assets.validateReport(db,fields);
     const request = await super.create(fields,db);
     await deadlines.snapshot(db,request);

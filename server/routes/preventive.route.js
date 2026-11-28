@@ -1,0 +1,16 @@
+import {Router} from 'express';
+import auth from '../middleware/auth.middleware.js';
+import allow from '../middleware/role.middleware.js';
+import validate from '../middleware/validate.middleware.js';
+import c from '../controller/preventive.controller.js';
+import v from '../validation/preventive.validation.js';
+const r=Router(), oversight=allow('admin','coordinator'),coord=allow('coordinator');
+r.get('/preventive/plans',auth,oversight,validate(v.list),c.list);
+r.post('/preventive/plans',auth,coord,validate(v.create),c.save);
+r.put('/preventive/plans/:id',auth,coord,validate(v.edit),c.save);
+r.patch('/preventive/plans/:id/status',auth,coord,validate(v.status),c.status);
+r.get('/preventive/agenda',auth,oversight,validate(v.agenda),c.agenda);
+r.post('/preventive/occurrences/:id/corrective',auth,coord,validate(v.detail),c.corrective);
+r.get('/assignments/:id/inspection',auth,allow('technician','coordinator','admin'),validate(v.detail),c.inspection);
+r.put('/assignments/:id/inspection',auth,allow('technician'),validate(v.result),c.result);
+export default r;

@@ -56,6 +56,7 @@ async function saved(row) {
           type="search"
           :placeholder="categories ? 'Code or name' : 'Code, name or serial number'"
           :value="route.query.search"
+          @keydown.enter.prevent="filter('search', $event.target.value)"
           @change="filter('search', $event.target.value)"
       /></label>
       <label v-if="categories"

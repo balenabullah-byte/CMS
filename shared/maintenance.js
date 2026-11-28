@@ -1,4 +1,5 @@
 export const causes = Object.freeze({
+  routine_service: 'Routine service', no_fault_found: 'No fault found',
   equipment_failure: 'Equipment failure', wear_and_tear: 'Normal wear and tear',
   electrical_failure: 'Electrical failure', installation_fault: 'Installation fault',
   improper_usage: 'Improper usage', environmental: 'Environmental factors',

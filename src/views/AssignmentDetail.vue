@@ -1,4 +1,5 @@
 <script setup>
+import InspectionChecklist from '../components/InspectionChecklist.vue'
 import DeadlineTargets from "../components/DeadlineTargets.vue"
 import RequestEquipment from '../components/RequestEquipment.vue'
 import { ref, computed } from 'vue'
@@ -78,7 +79,8 @@ function act(action, body) {
       </section>
       <RequestEquipment v-if="data.request && data.job.asset_id" :request-id="data.job.request_id" :status="data.request.status"/>
       <p v-else-if="data.job.asset_code">Equipment · {{data.job.asset_code}}</p>
-      <template v-if="owned && data.request.status === 'in_progress'">
+        <InspectionChecklist v-if="data.job.maintenance_type==='preventive'" :assignment-id="id" :editable="owned && data.request?.status==='in_progress'"/>
+        <template v-if="owned && data.request.status === 'in_progress'">
         <form class="panel" @submit.prevent="act('progress', { body: progress })">
           <h2>Work progress</h2>
           <label>

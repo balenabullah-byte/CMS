@@ -9,6 +9,8 @@ const route = (path, name, view, roles) => ({
 })
 const readers = ['coordinator', 'technician', 'campus_member']
 const pages = [
+    route('/reports','Reports Center','ReportCenter',['admin','coordinator']),
+    route('/preventive','Preventive maintenance','Preventive',['admin','coordinator']),
     route('/qr-labels','QR labels','QrLabels',['admin']),
     route('/analytics/qr','QR reporting','QrAnalytics',['admin','coordinator']),
     route('/assets','Asset directory','Assets',['admin','coordinator']),

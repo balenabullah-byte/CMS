@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node server/index.js",
+    "test:program": "npm run build && node server/tests/maintenance-program.mjs",
     "api": "node server/index.js",
     "seed:assets": "node server/seeds/dev-assets.mjs",
     "dev": "vite",
@@ -23,6 +25,7 @@
     "knex": "^3.3.0",
     "lucide-vue-next": "1.0.0",
     "mysql2": "^3.24.6",
+    "pdfkit": "^0.21.0",
     "pinia": "^4.0.3",
     "qrcode": "^1.5.4",
     "tailwindcss": "^4.3.5",

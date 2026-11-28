@@ -174,6 +174,7 @@ class AssetModule {
         retirement_reason: fields.reason,
       };
     await trx('assets').where({ id }).update(changes);
+    if (action === 'retired') await trx('preventive_maintenance_plans').where({asset_id:id,status:'active'}).update({status:'paused',updated_by_id:actor});
     const row = await this.detail(id, trx);
     await audit.record(trx, actor, 'asset_' + action, 'asset', id, old, row);
     return row;

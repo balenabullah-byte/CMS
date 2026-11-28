@@ -105,7 +105,7 @@ MariaDB triggers create submission, transition and assignment history. Workflow 
 
 The session cookie expires after eight hours. Sessions persist across process restarts in SESSION_DIR. Expired records can be removed after eight hours. Rate limits apply per IP per process. Production cookies require HTTPS. The local API listens on loopback.
 
-Attachments need private storage, validated image uploads, and authorized download handling. The API exposes no attachment routes.
+Authorized request readers can list attachment metadata. Binary uploads and downloads would require private storage, validated content and authorized file delivery.
 
 ## Workflow and automated verification
 

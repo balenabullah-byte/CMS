@@ -1,6 +1,7 @@
 import knex from '../connection.js';
 import {period} from './report-filters.js';
 const fields={
+ preventive_plan:['asset_id','category_id','title','description','instructions','priority','recurrence_unit','recurrence_interval','anchor_date','next_date','status','checklist'],
  qr_code:['asset_id','room_id','building_id','previous_id'],
  asset_category:['code','name','description','is_active'],
  asset:['asset_code','name','asset_category_id','building_id','room_id','manufacturer','model','serial_number','description',

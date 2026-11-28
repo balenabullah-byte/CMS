@@ -1,4 +1,5 @@
 import model from '../module/assignment.module.js';
+import preventive from '../module/preventive.module.js';
 import comments from '../module/comment.module.js';
 import requests from '../module/maintenance.module.js';
 import knex from '../connection.js';
@@ -122,6 +123,7 @@ class AssignmentController {
         const { request, job } = await lockOwnedAssignment(params.id, user.id, db);
         state(request, ['in_progress']);
         const completed = new Date();
+        await preventive.validateCompletion(db,request,job);
         await model.update(job.id, { ...body, completed_at: completed, ended_at: completed,
           ended_by_id: user.id, end_reason: 'completed' }, db);
         return requests.update(request.id, { status: 'completed', status_changed_by_id: user.id, status_note: null }, db);

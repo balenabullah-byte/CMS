@@ -11,7 +11,7 @@ export class ApiError extends Error {
     this.status = status
   }
 }
-export async function api(path, { method = 'GET', body, signal } = {}) {
+export async function api(path, { method = 'GET', body, signal, download = false } = {}) {
   let response
   try {
     response = await fetch('/api' + path, {
@@ -30,6 +30,7 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
     if (e.name === 'AbortError') throw e
     throw new ApiError(0, 'Connection lost. Check your connection and try again.')
   }
+  if(download && response.ok) return response.blob()
   const data = await response.json().catch(() => ({}))
   if (!response.ok || !Object.hasOwn(data, 'data')) {
     if (response.status === 401 && !['/auth/login', '/me'].includes(path))

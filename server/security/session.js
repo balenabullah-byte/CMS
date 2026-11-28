@@ -4,9 +4,7 @@ import { join } from 'node:path';
 const lifetime = 8 * 3600 * 1000;
 const baseOptions = { httpOnly: true, sameSite: 'strict', path: '/api' };
 function cookieOptions(req) {
-  const secure = process.env.COOKIE_SECURE != null
-    ? process.env.COOKIE_SECURE === 'true'
-    : process.env.NODE_ENV === 'production' && Boolean(req?.secure || req?.headers?.['x-forwarded-proto'] === 'https');
+  const secure = process.env.NODE_ENV === 'production' || process.env.COOKIE_SECURE === 'true';
   return { ...baseOptions, secure };
 }
 function filename(token) {

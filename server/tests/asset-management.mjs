@@ -42,6 +42,8 @@ await withTestApi(async (base, password) => {
       return json.data
     }
     async function layout(page, name, dialogButton) {
+      // The standalone asset and QR suites exercise their own viewport matrices.
+      if (process.env.TEST_MAINTENANCE_PROGRAM && !name.startsWith('pm-') && name !== 'report-center') return;
       for (const width of [375, 768, 823, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 })
         if (width === 375 && !dialogButton) {
@@ -513,6 +515,10 @@ await withTestApi(async (base, password) => {
     }
     const persisted = await call(admin, '/assets/' + raceAsset)
     assert.equal(persisted.room_id, reportRace.status() === 201 ? null : newRoom.id)
+    if(process.env.TEST_MAINTENANCE_PROGRAM){
+      const {acceptance}=await import('./maintenance-program-acceptance.mjs');
+      await acceptance({admin,coord,a,b,student,call,origin,base,page,cat,building,oldRoom,newRoom,maintenance,layout});
+    }
     assert.deepEqual(errors, [])
     console.log(
       'Asset acceptance passed:',

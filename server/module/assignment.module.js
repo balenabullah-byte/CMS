@@ -25,7 +25,7 @@ class AssignmentModule extends TableModule {
       knex.raw('IF(a.ended_at IS NULL,r.status,NULL) AS status'),
       knex.raw('IF(a.ended_at IS NULL,r.priority,NULL) AS priority')
     ];
-    return query.select('a.*','r.title','r.asset_id','equipment.asset_code',...liveFields,'r.building_id','r.room_id','r.category_id',
+    return query.select('a.*','r.title','r.maintenance_type','r.asset_id','equipment.asset_code',...liveFields,'r.building_id','r.room_id','r.category_id',
       'b.name as building','rm.room_code','c.name as category','u.full_name as technician_name',
       knex.raw(elapsed + ' as elapsed_minutes'));
   }
