@@ -5,6 +5,7 @@ import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { app } from '../index.js';
+import { resolveDbConfig } from '../connection.js';
 import { state } from '../controller/common.js';
 import { hashPassword, verifyPassword } from '../security/password.js';
 import { login, session, logout } from '../security/session.js';
@@ -134,5 +135,47 @@ test('invalid JSON and unsupported encodings return client errors', async () => 
       assert.equal(response.status, status);
       assert.equal(typeof (await response.json()).error, 'string');
     }
+  } finally { await new Promise(resolve => server.close(resolve)); }
+});
+
+test('health route exposes status ok and data envelope, and resolveDbConfig reads Railway env vars without hardcoded production defaults', async () => {
+  const saved = { ...process.env };
+  try {
+    for (const k of ['NODE_ENV', 'DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'DB_NAME', 'MYSQLHOST', 'MYSQLPORT', 'MYSQLUSER', 'MYSQLPASSWORD', 'MYSQLDATABASE', 'MYSQL_URL', 'DATABASE_URL']) {
+      delete process.env[k];
+    }
+    process.env.NODE_ENV = 'production';
+    const emptyProd = resolveDbConfig();
+    assert.equal(emptyProd.host, undefined);
+    assert.equal(emptyProd.user, undefined);
+    assert.equal(emptyProd.password, undefined);
+    assert.equal(emptyProd.database, undefined);
+
+    process.env.MYSQL_URL = 'mysql://railuser:railpass@mysql.railway.internal:3307/railway';
+    const fromUrl = resolveDbConfig();
+    assert.equal(fromUrl.host, 'mysql.railway.internal');
+    assert.equal(fromUrl.port, 3307);
+    assert.equal(fromUrl.user, 'railuser');
+    assert.equal(fromUrl.password, 'railpass');
+    assert.equal(fromUrl.database, 'railway');
+
+    Object.assign(process.env, { MYSQLHOST: 'db.internal', MYSQLPORT: '3308', MYSQLUSER: 'u2', MYSQLPASSWORD: 'p2', MYSQLDATABASE: 'cms' });
+    const fromMysql = resolveDbConfig();
+    assert.equal(fromMysql.host, 'db.internal');
+    assert.equal(fromMysql.port, 3308);
+    assert.equal(fromMysql.user, 'u2');
+    assert.equal(fromMysql.password, 'p2');
+    assert.equal(fromMysql.database, 'cms');
+  } finally {
+    for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
+    Object.assign(process.env, saved);
+  }
+
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    const res = await fetch('http://127.0.0.1:' + server.address().port + '/api/health');
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { status: 'ok', data: { status: 'ok' } });
   } finally { await new Promise(resolve => server.close(resolve)); }
 });

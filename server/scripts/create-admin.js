@@ -6,7 +6,9 @@ import { hashPassword } from '../security/password.js';
 import schema from '../validation/user.validation.js';
 
 try {
-  if (!process.env.DB_USER) throw new Error('Missing DB_USER');
+  if (!process.env.DB_USER && !process.env.MYSQLUSER && !process.env.MYSQL_URL && !process.env.DATABASE_URL) {
+    throw new Error('Missing database user (DB_USER / MYSQLUSER / MYSQL_URL)');
+  }
   const data = await schema.create.body.validateAsync({ email: process.env.ADMIN_EMAIL,
     full_name: process.env.ADMIN_NAME, member_type: 'staff', password: process.env.ADMIN_PASSWORD });
   data.password_hash = await hashPassword(data.password);
