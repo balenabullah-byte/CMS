@@ -43,9 +43,18 @@ app.use('/api', limit(1000, 'api'), (req, res, next) => {
   next();
 }, express.json({ limit: '64kb' }));
 app.get('/api/health', (req, res) => res.json({ status: 'ok', data: { status: 'ok' } }));
-app.get('/api/ready',async(req,res)=>{
-  try{await knex.raw('SELECT 1');res.json({data:{status:'ready'}})}
-  catch{res.status(503).json({error:'Database unavailable'})}
+app.get('/api/ready', async (req, res) => {
+  try {
+    await knex.raw('SELECT 1');
+    try {
+      await knex.raw('SELECT 1 FROM roles LIMIT 1');
+      res.json({ status: 'ready', data: { status: 'ready' } });
+    } catch {
+      res.status(503).json({ error: 'Database tables missing — run node server/scripts/init-db.js' });
+    }
+  } catch {
+    res.status(503).json({ error: 'Database unavailable' });
+  }
 });
 app.use('/api', reportCenterRoutes, preventiveRoutes, qrRoutes, assetRoutes, operations, reportingRoutes, buildingRoutes, roomRoutes, categoryRoutes, userRoutes, roleRoutes, authRoutes, skillRoutes, maintenanceRoutes, assignmentRoutes);
 app.use('/api',(req, res) => res.status(404).json({ error: 'Endpoint not found' }));

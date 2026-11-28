@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { app } from '../index.js';
 import { resolveDbConfig } from '../connection.js';
+import errorHandler from '../middleware/error.middleware.js';
 import { state } from '../controller/common.js';
 import { hashPassword, verifyPassword } from '../security/password.js';
 import { login, session, logout } from '../security/session.js';
@@ -178,4 +179,24 @@ test('health route exposes status ok and data envelope, and resolveDbConfig read
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { status: 'ok', data: { status: 'ok' } });
   } finally { await new Promise(resolve => server.close(resolve)); }
+});
+
+test('errorHandler distinguishes unavailable DB and missing schema from 500 internal errors', () => {
+  const capture = (err) => {
+    let code, payload;
+    const res = { headersSent: false, status(s) { code = s; return this; }, json(b) { payload = b; } };
+    errorHandler(err, {}, res, () => {});
+    return { code, payload };
+  };
+  const conn = capture(Object.assign(new Error('refused'), { code: 'ECONNREFUSED' }));
+  assert.equal(conn.code, 503);
+  assert.match(conn.payload.error, /Database unavailable/i);
+
+  const missing = capture(Object.assign(new Error('missing'), { code: 'ER_NO_SUCH_TABLE' }));
+  assert.equal(missing.code, 503);
+  assert.match(missing.payload.error, /init-db\.js/);
+
+  const unknown = capture(new Error('unexpected bug'));
+  assert.equal(unknown.code, 500);
+  assert.equal(unknown.payload.error, 'Internal server error');
 });
